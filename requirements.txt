@@ -1,0 +1,6 @@
+fastapi
+sqlalchemy
+dotenv
+python-jose[cryptography]
+passlib 
+bcrypt
