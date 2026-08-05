@@ -1,0 +1,51 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from core.database import Base,engine
+from routes import users,links,analytics
+from apscheduler.schedulers.background import BackgroundScheduler
+from utils.cleanup import delete_expired_links
+
+
+scheduler = BackgroundScheduler()
+
+scheduler.add_job(
+    delete_expired_links,
+    trigger="interval",
+    hours=24,
+)
+
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="URL-Shortner",version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.on_event("startup")
+def startup():
+    if not scheduler.running:
+        scheduler.start()
+
+
+@app.on_event("shutdown")
+def shutdown():
+    scheduler.shutdown()
+
+
+@app.get("/")
+def get_status():
+    return {
+        "status":"running"
+    }
+
+
+app.include_router(users.router)
+app.include_router(links.router)
+app.include_router(links.redirect_router)
+app.include_router(analytics.router)
