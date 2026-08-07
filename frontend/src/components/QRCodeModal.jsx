@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { getQRCode } from '../api/links';
 import { useToast } from '../context/ToastContext';
 
@@ -86,16 +87,16 @@ export default function QRCodeModal({ shortCode, fullUrl, onClose }) {
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4"
+      className="animate-backdrop-in fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="QR code"
     >
       <div
-        className="animate-modal-in glass-card rounded-2xl shadow-2xl p-7 w-full max-w-sm text-center"
+        className="animate-modal-in glass-card rounded-2xl shadow-2xl p-7 w-full max-w-sm text-center relative z-[10000]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-1">
@@ -154,6 +155,7 @@ export default function QRCodeModal({ shortCode, fullUrl, onClose }) {
           Close
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -16,6 +16,7 @@ import BioPageModal, { ACCENTS } from '../components/BioPageModal';
 import { proxyMediaUrl } from '../utils/imageUrl';
 import DashboardHeader from '../components/DashboardHeader';
 import AnalyticsPanel from '../components/AnalyticsPanel';
+import QRCodeModal from '../components/QRCodeModal';
 
 function PencilIcon({ ...props }) {
   return (
@@ -246,8 +247,10 @@ function AddLink({ pageId, maxLinks, onAdded }) {
 function BioPageCard({ page, isPremium, onDeleted, onEdit, onReload }) {
   const { success, error: toastError } = useToast();
   const [links, setLinks] = useState(page.links || []);
-  const [dragIndex, setDragIndex] = useState(null);
+  const [dragFrom, setDragFrom] = useState(null);
+  const [dragOver, setDragOver] = useState(null);
   const [showAnalytics, setShowAnalytics] = useState(false);
+  const [showQR, setShowQR] = useState(false);
 
   useEffect(() => {
     setLinks(page.links || []);
@@ -267,16 +270,17 @@ function BioPageCard({ page, isPremium, onDeleted, onEdit, onReload }) {
   const maxLinks = isPremium ? 20 : 5;
 
   const handleDrop = async (targetIndex) => {
-    const from = dragIndex;
-    if (from === null || from === undefined || from === targetIndex) {
-      setDragIndex(null);
+    if (dragFrom === null || dragFrom === targetIndex) {
+      setDragFrom(null);
+      setDragOver(null);
       return;
     }
     const next = [...links];
-    const [moved] = next.splice(from, 1);
+    const [moved] = next.splice(dragFrom, 1);
     next.splice(targetIndex, 0, moved);
     setLinks(next);
-    setDragIndex(null);
+    setDragFrom(null);
+    setDragOver(null);
 
     const updates = next.map((link, idx) =>
       updateBioLink(link.id, { position: idx + 1 }).catch(() => null),
@@ -285,26 +289,22 @@ function BioPageCard({ page, isPremium, onDeleted, onEdit, onReload }) {
     onReload();
   };
 
-  const handleDragEnter = (e, index) => {
-    e.preventDefault();
-    if (dragIndex === index) return;
-    const from = dragIndex;
-    setLinks((prev) => {
-      const next = [...prev];
-      const [moved] = next.splice(from, 1);
-      next.splice(index, 0, moved);
-      return next;
-    });
-    setDragIndex(index);
-  };
-
   const dragPropsFor = (index) => ({
     draggable: true,
-    onDragStart: () => setDragIndex(index),
+    onDragStart: () => {
+      setDragFrom(index);
+      setDragOver(index);
+    },
     onDragOver: (e) => e.preventDefault(),
-    onDragEnter: (e) => handleDragEnter(e, index),
-    onDrop: () => handleDrop(index),
-    onDragEnd: () => setDragIndex(null),
+    onDragEnter: (e) => {
+      e.preventDefault();
+      setDragOver(index);
+    },
+    onDrop: () => handleDrop(dragOver !== null ? dragOver : index),
+    onDragEnd: () => {
+      setDragFrom(null);
+      setDragOver(null);
+    },
   });
 
   const formatExpiration = (dateStr) => {
@@ -389,6 +389,18 @@ function BioPageCard({ page, isPremium, onDeleted, onEdit, onReload }) {
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
           </button>
+          {page.shortened_link && (
+            <button
+              onClick={() => setShowQR(true)}
+              title="QR Code"
+              className="p-2 rounded-lg text-gray-400 hover:text-indigo-500 dark:hover:text-violet-400 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M14.25 8.625v5.25m5.25 0v-5.25m0 5.25h-5.25m5.25 0h-5.25" />
+              </svg>
+            </button>
+          )}
           <button
             onClick={remove}
             title="Delete page"
@@ -413,7 +425,7 @@ function BioPageCard({ page, isPremium, onDeleted, onEdit, onReload }) {
             key={link.id}
             link={link}
             dragProps={dragPropsFor(index)}
-            isDragging={dragIndex === index}
+             isDragging={dragFrom === index}
             onSaved={onReload}
             onDeleted={onReload}
           />
@@ -426,6 +438,14 @@ function BioPageCard({ page, isPremium, onDeleted, onEdit, onReload }) {
           <AddLink pageId={page.id} maxLinks={maxLinks} onAdded={onReload} />
         )}
       </div>
+
+      {showQR && page.shortened_link && (
+        <QRCodeModal
+          shortCode={page.shortened_link}
+          fullUrl={publicUrl(page)}
+          onClose={() => setShowQR(false)}
+        />
+      )}
     </div>
   );
 }
