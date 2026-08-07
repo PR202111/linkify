@@ -1,7 +1,26 @@
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
+import useReveal from '../hooks/useReveal';
 import heroImage from '../assets/hero.png';
+
+const STEPS = [
+  {
+    icon: '📋',
+    title: 'Paste your URL',
+    description: 'Drop in any long link — articles, campaigns, products, you name it.',
+  },
+  {
+    icon: '✨',
+    title: 'Get a short link',
+    description: 'We generate a clean, memorable short URL in milliseconds.',
+  },
+  {
+    icon: '📈',
+    title: 'Track everything',
+    description: 'Monitor clicks, devices, and countries from your dashboard.',
+  },
+];
 
 const STATS = [
   { value: '10M+', label: 'Links shortened' },
@@ -96,25 +115,27 @@ function MockUrlBar() {
 
 export default function Landing() {
   const { user, loading } = useAuth();
+  useReveal();
 
   if (!loading && user) {
     return <Navigate to="/dashboard" replace />;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#0a0a0f] overflow-x-hidden">
+    <div className="min-h-screen bg-gray-50 dark:bg-[#0b0b14] overflow-x-hidden">
       <Navbar />
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-linear-to-br from-indigo-50 via-white to-violet-50 dark:from-indigo-950/40 dark:via-[#0a0a0f] dark:to-violet-950/30 animate-gradient" />
+        <div className="absolute inset-0 bg-linear-to-br from-indigo-50 via-white to-violet-50 dark:from-indigo-950/40 dark:via-[#0b0b14] dark:to-violet-950/30 animate-gradient" />
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIHN0cm9rZT0iIzYzNjZmMSIgc3Ryb2tlLW9wYWNpdHk9IjAuMDUiPjxwYXRoIGQ9Ik0wIDYwVjBoNjB2NjBIeiIvPjxwYXRoIGQ9Ik02MCA2MEgwVjBoNjB2NjB6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-60 dark:opacity-40" />
         <div className="glow-orb w-96 h-96 bg-indigo-400/30 dark:bg-indigo-600/20 -top-48 -left-48" />
         <div className="glow-orb w-80 h-80 bg-violet-400/30 dark:bg-violet-600/20 top-1/3 -right-32 animation-delay-2000" style={{ animationDelay: '2s' }} />
         <div className="glow-orb w-64 h-64 bg-purple-400/20 dark:bg-purple-600/15 bottom-0 left-1/3" style={{ animationDelay: '4s' }} />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28">
           <div className="grid lg:grid-cols-2 gap-14 items-center">
-            <div>
+            <div data-reveal>
               <span className="animate-fade-in-up inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-100 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-sm font-semibold border border-indigo-200/60 dark:border-indigo-500/20 mb-6">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75" />
@@ -136,7 +157,7 @@ export default function Landing() {
               <div className="animate-fade-in-up-delay-3 mt-8 flex flex-wrap gap-3">
                 <Link
                   to="/signup"
-                  className="group inline-flex items-center gap-2 px-7 py-3.5 bg-linear-to-r from-indigo-600 to-violet-600 text-white font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5"
+                  className="group inline-flex items-center gap-2 px-7 py-3.5 bg-linear-to-r from-indigo-600 to-violet-600 text-white font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
                 >
                   Start for free
                   <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -156,7 +177,7 @@ export default function Landing() {
               </p>
             </div>
 
-            <div className="relative lg:pl-4">
+            <div className="relative lg:pl-4" data-reveal style={{ transitionDelay: '150ms' }}>
               <div className="absolute -inset-6 bg-linear-to-r from-indigo-500/20 to-violet-500/20 dark:from-indigo-500/10 dark:to-violet-500/10 rounded-3xl blur-2xl" />
               <div className="relative space-y-4">
                 <MockUrlBar />
@@ -172,7 +193,7 @@ export default function Landing() {
       </section>
 
       {/* Stats bar */}
-      <section className="relative border-y border-gray-200/80 dark:border-white/[0.06] bg-white/50 dark:bg-white/[0.02] backdrop-blur-sm">
+      <section className="relative border-y border-gray-200/80 dark:border-white/[0.06] bg-white/50 dark:bg-white/[0.02] backdrop-blur-sm" data-reveal>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
           <div className="grid grid-cols-3 gap-6 sm:gap-12">
             {STATS.map((stat) => (
@@ -185,8 +206,50 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* How it works */}
+      <section className="py-24 relative overflow-hidden" data-reveal>
+        <div className="glow-orb w-72 h-72 bg-violet-400/20 dark:bg-violet-600/10 top-10 -left-32" />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 relative">
+          <div className="text-center mb-16">
+            <p className="text-sm font-semibold text-indigo-600 dark:text-violet-400 uppercase tracking-wider mb-3">How it works</p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+              Shorten in three simple steps
+            </h2>
+            <p className="mt-4 text-lg text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">
+              No setup, no learning curve. Just paste, share, and watch the clicks roll in.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {STEPS.map((step, i) => (
+              <div
+                key={step.title}
+                className="glass-card rounded-2xl p-8 text-center relative hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/5 dark:hover:shadow-violet-500/5 transition-all duration-300"
+                style={{ transitionDelay: `${i * 100}ms` }}
+              >
+                <span className="absolute top-5 right-6 text-4xl font-extrabold text-gray-100 dark:text-white/5">
+                  {i + 1}
+                </span>
+                <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-indigo-500/10 to-violet-500/10 dark:from-indigo-500/20 dark:to-violet-500/20 text-2xl">
+                  {step.icon}
+                </span>
+                <h3 className="mt-5 text-lg font-bold text-gray-900 dark:text-white">{step.title}</h3>
+                <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{step.description}</p>
+                {i < STEPS.length - 1 && (
+                  <span className="hidden md:flex absolute top-1/2 -right-4 w-8 h-8 -translate-y-1/2 items-center justify-center text-gray-300 dark:text-gray-600">
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Features bento grid */}
-      <section className="py-24 relative">
+      <section className="py-24 relative" data-reveal>
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-16">
             <p className="text-sm font-semibold text-indigo-600 dark:text-violet-400 uppercase tracking-wider mb-3">Features</p>
@@ -203,7 +266,7 @@ export default function Landing() {
               <div
                 key={feature.title}
                 className={`group ${feature.span} glass-card rounded-2xl p-6 hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/5 dark:hover:shadow-violet-500/5 transition-all duration-300`}
-                style={{ animationDelay: `${i * 0.05}s` }}
+                style={{ transitionDelay: `${i * 60}ms` }}
               >
                 <div className={`inline-flex h-12 w-12 items-center justify-center rounded-xl bg-linear-to-br ${feature.accent} text-2xl mb-4 group-hover:scale-110 transition-transform`}>
                   {feature.icon}
@@ -217,7 +280,7 @@ export default function Landing() {
       </section>
 
       {/* Pricing */}
-      <section className="py-24 bg-gray-100/50 dark:bg-white/[0.02] relative overflow-hidden">
+      <section className="py-24 bg-gray-100/50 dark:bg-white/[0.02] relative overflow-hidden" data-reveal>
         <div className="glow-orb w-72 h-72 bg-violet-400/20 dark:bg-violet-600/10 top-0 right-0" />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 relative">
           <div className="text-center mb-16">
@@ -274,7 +337,7 @@ export default function Landing() {
               </ul>
               <Link
                 to="/signup"
-                className="mt-8 block w-full text-center py-3.5 px-4 bg-linear-to-r from-indigo-600 to-violet-600 text-white font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg shadow-indigo-500/20"
+                className="mt-8 block w-full text-center py-3.5 px-4 bg-linear-to-r from-indigo-600 to-violet-600 text-white font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 transition-all shadow-lg shadow-indigo-500/20 active:scale-[0.98]"
               >
                 Claim Premium free
               </Link>
@@ -284,7 +347,7 @@ export default function Landing() {
       </section>
 
       {/* CTA */}
-      <section className="py-24 relative overflow-hidden">
+      <section className="py-24 relative overflow-hidden" data-reveal>
         <div className="absolute inset-0 bg-linear-to-br from-indigo-600 via-violet-600 to-purple-700 dark:from-indigo-900 dark:via-violet-900 dark:to-purple-950" />
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 text-center">
@@ -297,7 +360,7 @@ export default function Landing() {
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Link
               to="/signup"
-              className="inline-flex items-center px-8 py-4 bg-white text-indigo-600 font-bold rounded-xl hover:bg-indigo-50 transition-all shadow-xl hover:-translate-y-0.5"
+              className="inline-flex items-center px-8 py-4 bg-white text-indigo-600 font-bold rounded-xl hover:bg-indigo-50 transition-all shadow-xl hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
             >
               Create free account
             </Link>
@@ -312,7 +375,7 @@ export default function Landing() {
       </section>
 
       {/* Footer */}
-      <footer className="py-10 border-t border-gray-200 dark:border-white/[0.06] bg-white dark:bg-[#0a0a0f]">
+      <footer className="py-10 border-t border-gray-200 dark:border-white/[0.06] bg-white dark:bg-[#0b0b14]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-linear-to-br from-indigo-600 to-violet-600 text-white text-xs font-bold">S</span>

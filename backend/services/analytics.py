@@ -168,3 +168,25 @@ def get_country_stats(db: Session,link_id: int) -> list[CountryAnalytics]:
         )
 
     return countries
+
+
+def get_analytics_summary(db: Session, link) -> dict:
+
+    devices = get_device_stats(db, link.id)
+    countries = get_country_stats(db, link.id)
+    week_traffic = get_weekly_traffic(db, link.id)
+
+    top_device = max(devices, key=lambda d: d.percentage, default=None)
+    top_country = max(countries, key=lambda c: c.percentage, default=None)
+    busiest = max(week_traffic, key=lambda t: t.clicks, default=None)
+
+    return {
+        "short_code": link.shortened_link,
+        "original_link": link.original_link,
+        "total_clicks": link.link_used_count,
+        "expiration_date": link.expiration_date,
+        "top_device": top_device.model_dump() if top_device else None,
+        "top_country": top_country.model_dump() if top_country else None,
+        "busiest_day": busiest.label if busiest and busiest.clicks > 0 else None,
+        "week_traffic": [point.model_dump() for point in week_traffic],
+    }

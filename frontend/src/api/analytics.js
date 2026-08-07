@@ -15,3 +15,7 @@ export async function getYearAnalytics(shortCode, year) {
 export async function getStatsAnalytics(shortCode) {
   return apiFetch(`/api/analytics/${shortCode}/stats`);
 }
+
+export async function getSummaryAnalytics(shortCode) {
+  return apiFetch(`/api/analytics/${shortCode}/summary`);
+}

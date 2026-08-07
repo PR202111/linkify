@@ -4,17 +4,28 @@ export async function getLinks() {
   return apiFetch('/api/links/');
 }
 
-export async function createLink(url) {
+export async function createLink(url, expirationDate = null) {
+  const body = { link: url };
+  if (expirationDate) body.expiration_date = expirationDate;
   return apiFetch('/api/links/create', {
     method: 'POST',
-    body: { link: url },
+    body,
   });
 }
 
-export async function createCustomLink(originalLink, customCode) {
+export async function createCustomLink(originalLink, customCode, expirationDate = null) {
+  const body = { original_link: originalLink, custom_code: customCode };
+  if (expirationDate) body.expiration_date = expirationDate;
   return apiFetch('/api/links/custom', {
     method: 'POST',
-    body: { original_link: originalLink, custom_code: customCode },
+    body,
+  });
+}
+
+export async function updateLink(shortCode, data) {
+  return apiFetch(`/api/links/${shortCode}`, {
+    method: 'PATCH',
+    body: data,
   });
 }
 

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from core.database import Base,engine
-from routes import users,links,analytics
+from routes import users,links,analytics,bio,media
 from apscheduler.schedulers.background import BackgroundScheduler
 from utils.cleanup import delete_expired_links
 
@@ -49,3 +49,5 @@ app.include_router(users.router)
 app.include_router(links.router)
 app.include_router(links.redirect_router)
 app.include_router(analytics.router)
+app.include_router(bio.router)
+app.include_router(media.router)

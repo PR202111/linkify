@@ -5,7 +5,7 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-surface: #f8fafc;
-  --color-surface-dark: #0a0a0f;
+  --color-surface-dark: #0b0b14;
 }
 
 html {
@@ -14,7 +14,28 @@ html {
 
 body {
   @apply bg-gray-50 text-gray-900 antialiased font-sans;
-  @apply dark:bg-[#0a0a0f] dark:text-gray-100;
+  @apply dark:bg-[#0b0b14] dark:text-gray-100;
+}
+
+/* Smooth color transitions when toggling theme */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.15s ease,
+    box-shadow 0.3s ease !important;
+}
+
+::selection {
+  @apply bg-indigo-500/20 text-indigo-900 dark:bg-violet-400/30 dark:text-white;
+}
+
+:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
 }
 
 /* Animated gradient mesh */
@@ -46,6 +67,42 @@ body {
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-toast-in {
+  animation: toast-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-backdrop-in {
+  animation: backdrop-in 0.2s ease-out forwards;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.animate-modal-in {
+  animation: modal-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.35s ease-out forwards;
 }
 
 .animate-gradient {
@@ -85,7 +142,7 @@ body {
 }
 
 .glass-card {
-  @apply bg-white/80 dark:bg-white/[0.03] backdrop-blur-xl border border-gray-200/80 dark:border-white/[0.08] shadow-sm dark:shadow-none;
+  @apply bg-white/80 dark:bg-white/[0.03] backdrop-blur-xl border border-gray-200/80 dark:border-white/[0.08] shadow-md shadow-indigo-500/[0.04] dark:shadow-none;
 }
 
 .text-gradient {
@@ -96,6 +153,26 @@ body {
 .glow-orb {
   @apply absolute rounded-full blur-3xl pointer-events-none;
   animation: pulse-glow 6s ease-in-out infinite;
+}
+
+/* Scroll-reveal animation */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* Custom scrollbar */

@@ -12,6 +12,7 @@ from services.analytics import (
     get_yearly_traffic,
     get_device_stats,
     get_country_stats,
+    get_analytics_summary,
 )
 
 router = APIRouter(prefix="/api/analytics",tags=["Analytics"],)
@@ -89,3 +90,14 @@ def analytics_stats(
         "devices": get_device_stats(db,link.id),
         "countries": get_country_stats(db,link.id)
     }
+
+
+@router.get("/{short_code}/summary")
+def analytics_summary(
+    short_code: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+
+    link = get_user_link(db, short_code, current_user)
+    return get_analytics_summary(db, link)

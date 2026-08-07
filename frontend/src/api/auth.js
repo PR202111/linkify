@@ -44,6 +44,50 @@ export async function googleLogin(idToken) {
   return data;
 }
 
+export async function setPassword(password) {
+  return apiFetch('/api/user/set-password', {
+    method: 'POST',
+    body: { password },
+  });
+}
+
+export async function changePassword(oldPassword, newPassword) {
+  return apiFetch('/api/user/change-password', {
+    method: 'POST',
+    body: { old_password: oldPassword, new_password: newPassword },
+  });
+}
+
+export async function forgotPassword(email) {
+  return apiFetch('/api/user/forgot-password', {
+    method: 'POST',
+    body: { email },
+  });
+}
+
+export async function resetPassword(email, otp, newPassword) {
+  return apiFetch('/api/user/reset-password', {
+    method: 'POST',
+    body: { email, otp, new_password: newPassword },
+  });
+}
+
 export function logout() {
   clearToken();
+}
+
+export async function sendOtp(email) {
+  return apiFetch('/api/user/send-otp', {
+    method: 'POST',
+    body: { email },
+  });
+}
+
+export async function verifyOtp(email, otp, password = null) {
+  const body = { email, otp };
+  if (password) body.password = password;
+  return apiFetch('/api/user/verify-otp', {
+    method: 'POST',
+    body,
+  });
 }

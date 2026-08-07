@@ -1,10 +1,10 @@
 from core.database import get_db
 from core.security import get_current_user
 from fastapi import APIRouter,HTTPException,status,Depends,Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, StreamingResponse, HTMLResponse
 from sqlalchemy.orm import Session
-from schemas.links import CreateLinkRequest,CreateLinkResponse,CreateCustomLinkRequest
-from models import User,Link
+from schemas.links import CreateLinkRequest,CreateLinkResponse,CreateCustomLinkRequest,UpdateLinkRequest
+from models import User,Link,LinkType
 from datetime import datetime,timedelta
 from dotenv import load_dotenv
 from utils.shortner import generate_unique_short_code
@@ -13,6 +13,9 @@ from utils.link_validator import validate_custom_code
 from fastapi.responses import StreamingResponse
 from io import BytesIO
 import qrcode
+from services.bio_pages import BioService
+from utils.expiration import resolve_expiration
+
 
 
 import os
@@ -47,10 +50,9 @@ def create_link(
             detail="Maximum link limit reached."
         )
 
-    expiration = (
-        datetime.utcnow() + timedelta(days=365)
-        if current_user.is_premium_user
-        else datetime.utcnow() + timedelta(days=30)
+    expiration = resolve_expiration(
+        current_user.is_premium_user,
+        payload.expiration_date,
     )
 
     short_code = generate_unique_short_code(db)
@@ -84,7 +86,10 @@ def get_my_links(
 ):
     links = (
         db.query(Link)
-        .filter(Link.user_id == current_user.id)
+        .filter(
+            Link.user_id == current_user.id,
+            Link.link_type != LinkType.BIO_ROOT,
+        )
         .order_by(Link.id.desc())
         .all()
     )
@@ -121,6 +126,58 @@ def delete_link(
     )
 
     db.commit()
+
+
+@router.patch("/{short_code}")
+def update_link(
+    short_code: str,
+    payload: UpdateLinkRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    link = (
+        db.query(Link)
+        .filter(
+            Link.shortened_link == short_code,
+            Link.user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if not link:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Link not found."
+        )
+
+    if link.link_type == LinkType.BIO_ROOT:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Use bio page endpoints to update bio page links."
+        )
+
+    update_data = payload.model_dump(exclude_unset=True)
+
+    if "original_link" in update_data and update_data["original_link"] is not None:
+        link.original_link = update_data["original_link"]
+
+    if "expiration_date" in update_data and update_data["expiration_date"] is not None:
+        link.expiration_date = resolve_expiration(
+            current_user.is_premium_user,
+            update_data["expiration_date"],
+        )
+
+    db.commit()
+    db.refresh(link)
+
+    return {
+        "id": link.id,
+        "original_link": link.original_link,
+        "shortened_link": link.shortened_link,
+        "expiration_date": link.expiration_date,
+        "link_used_count": link.link_used_count,
+        "link_type": link.link_type.value,
+    }
 
 
 from fastapi import Request
@@ -168,6 +225,14 @@ def redirect_link(
     # Save all changes
     db.commit()
 
+    if link.link_type == LinkType.BIO_ROOT:
+        bio_page = BioService.get_public_bio_page(db, link)
+        html_content = BioService.render_bio_page_html(bio_page)
+        return HTMLResponse(
+            content=html_content,
+            status_code=status.HTTP_200_OK,
+        )
+
     # Redirect to original URL
     return RedirectResponse(
         url=link.original_link,
@@ -206,7 +271,10 @@ def create_custom_link(
     
     validate_custom_code(payload.custom_code)
 
-    expiration = datetime.utcnow() + timedelta(days=365)
+    expiration = resolve_expiration(
+        current_user.is_premium_user,
+        payload.expiration_date,
+    )
 
     link = Link(
         user_id=current_user.id,

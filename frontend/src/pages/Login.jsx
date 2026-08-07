@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../api/auth';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import AuthLayout from '../components/AuthLayout';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 
@@ -12,6 +13,7 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
+  const { success, error: toastError } = useToast();
   const hasGoogle = !!import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
   const handleSubmit = async (e) => {
@@ -22,9 +24,11 @@ export default function Login() {
     try {
       await login(email, password);
       await refreshUser();
+      success('Welcome back!');
       navigate('/dashboard');
     } catch (err) {
       setError(err.message);
+      toastError(err.message);
     } finally {
       setSubmitting(false);
     }
@@ -80,9 +84,17 @@ export default function Login() {
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-            Password
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label htmlFor="password" className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+              Password
+            </label>
+            <Link
+              to="/forgot-password"
+              className="text-xs font-medium text-indigo-600 dark:text-violet-400 hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
           <input
             id="password"
             type="password"
@@ -97,7 +109,7 @@ export default function Login() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full py-3.5 bg-linear-to-r from-indigo-600 to-violet-600 text-white font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 transition-all shadow-lg shadow-indigo-500/20"
+          className="w-full py-3.5 bg-linear-to-r from-indigo-600 to-violet-600 text-white font-semibold rounded-xl hover:from-indigo-500 hover:to-violet-500 disabled:opacity-50 transition-all shadow-lg shadow-indigo-500/20 active:scale-[0.98]"
         >
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
