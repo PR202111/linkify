@@ -3,13 +3,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from core.database import Base,engine
 from routes import users,links,analytics,bio,media
 from apscheduler.schedulers.background import BackgroundScheduler
-from utils.cleanup import delete_expired_links
+from utils.cleanup import delete_expired_links, delete_expired_bio_pages
 
 
 scheduler = BackgroundScheduler()
 
 scheduler.add_job(
     delete_expired_links,
+    trigger="interval",
+    hours=24,
+)
+
+scheduler.add_job(
+    delete_expired_bio_pages,
     trigger="interval",
     hours=24,
 )
