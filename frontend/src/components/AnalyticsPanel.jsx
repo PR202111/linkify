@@ -80,7 +80,7 @@ export default function AnalyticsPanel({ shortCode, isPremium }) {
       const countryRows = [['Country', 'Share (%)'], ...countries.map((c) => [c.country, c.percentage])];
 
       const csv = [
-        `ShortLink analytics — /${shortCode}`,
+        `Linkify analytics — /${shortCode}`,
         '',
         toCsv(trafficRows),
         '',

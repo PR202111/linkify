@@ -101,7 +101,7 @@ export default function Account() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[#0b0b14]">
-      <DashboardHeader onUpgrade={() => {}} upgrading={false} isPremium={user?.is_premium_user} />
+      <DashboardHeader isPremium={user?.is_premium_user} />
 
       <main className="max-w-4xl mx-auto px-4 py-8">
         <div className="mb-6 flex items-center justify-between">

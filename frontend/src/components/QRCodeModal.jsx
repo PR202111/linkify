@@ -59,7 +59,7 @@ export default function QRCodeModal({ shortCode, fullUrl, onClose }) {
     if (!qrUrl) return;
 
     const shareData = {
-      title: 'ShortLink QR Code',
+      title: 'Linkify QR Code',
       text: `Scan this QR code to open a short link`,
       url: fullUrl,
     };

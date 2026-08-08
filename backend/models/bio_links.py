@@ -12,6 +12,7 @@ class BioLink(Base):
     destination_url = Column(String(2048), nullable=False)
     display_alias = Column(String, nullable=False)
     position = Column(Integer, nullable=False,default=1)
+    icon = Column(String,nullable=True)
     created_at = Column(DateTime,default=datetime.utcnow)
     updated_at = Column(DateTime,default=datetime.utcnow,onupdate=datetime.utcnow)
 

@@ -27,6 +27,7 @@ class BioService:
             "display_alias": bio_link.display_alias,
             "destination_url": bio_link.destination_url,
             "position": bio_link.position,
+            "icon": bio_link.icon,
             "created_at": bio_link.created_at,
             "updated_at": bio_link.updated_at,
         }
@@ -45,12 +46,27 @@ class BioService:
             "accent_color": bio_page.accent_color,
             "link_style": bio_page.link_style,
             "wallpaper_url": bio_page.wallpaper_url,
-            "photo_position": bio_page.photo_position,
             "photo_shape": bio_page.photo_shape,
             "photo_size": bio_page.photo_size,
+            "photo_border": bio_page.photo_border,
+            "photo_shadow": bio_page.photo_shadow,
             "font_family": bio_page.font_family,
-            "text_size": bio_page.text_size,
+            "name_size": bio_page.name_size,
+            "description_size": bio_page.description_size,
+            "link_size": bio_page.link_size,
+            "name_weight": bio_page.name_weight,
+            "description_weight": bio_page.description_weight,
             "link_spacing": bio_page.link_spacing,
+            "title_padding": bio_page.title_padding,
+            "description_padding": bio_page.description_padding,
+            "first_link_padding": bio_page.first_link_padding,
+            "top_padding": bio_page.top_padding,
+            "background_type": bio_page.background_type,
+            "background_color": bio_page.background_color,
+            "background_color_2": bio_page.background_color_2,
+            "link_color": bio_page.link_color,
+            "content_width": bio_page.content_width,
+            "content_alignment": bio_page.content_alignment,
             "root_link_id": bio_page.root_link_id,
             "shortened_link": (
                 bio_page.root_link.shortened_link
@@ -123,12 +139,27 @@ class BioService:
             accent_color=bio_data.accent_color or "indigo",
             link_style=bio_data.link_style or "brand",
             wallpaper_url=bio_data.wallpaper_url,
-            photo_position=bio_data.photo_position or "top",
             photo_shape=bio_data.photo_shape or "circle",
-            photo_size=bio_data.photo_size or "medium",
+            photo_size=bio_data.photo_size or 96,
+            photo_border=bio_data.photo_border or 3,
+            photo_shadow=bio_data.photo_shadow or 20,
             font_family=bio_data.font_family or "system",
-            text_size=bio_data.text_size or "medium",
-            link_spacing=bio_data.link_spacing or "normal",
+            name_size=bio_data.name_size or 24,
+            description_size=bio_data.description_size or 15,
+            link_size=bio_data.link_size or 15,
+            name_weight=bio_data.name_weight,
+            description_weight=bio_data.description_weight,
+            link_spacing=bio_data.link_spacing or 12,
+            title_padding=bio_data.title_padding or 18,
+            description_padding=bio_data.description_padding or 10,
+            first_link_padding=bio_data.first_link_padding or 28,
+            top_padding=bio_data.top_padding or 48,
+            background_type=bio_data.background_type or "gradient",
+            background_color=bio_data.background_color,
+            background_color_2=bio_data.background_color_2,
+            link_color=bio_data.link_color,
+            content_width=bio_data.content_width or 420,
+            content_alignment=bio_data.content_alignment or "center",
         )
 
         db.add(bio_page)
@@ -414,6 +445,7 @@ class BioService:
             else str(bio_page.theme)
         )
         dark = theme_value == "dark"
+
         accent = (bio_page.accent_color or "indigo").lower()
         if accent not in BioService.ACCENTS:
             accent = "indigo"
@@ -437,7 +469,7 @@ class BioService:
 
         title = html_escape.escape(bio_page.title)
         description = (
-            html_escape.escape(bio_page.description)
+            f'<p class="desc">{html_escape.escape(bio_page.description)}</p>'
             if bio_page.description
             else ""
         )
@@ -447,12 +479,19 @@ class BioService:
         else:
             rendered = []
             for link in bio_page.bio_links:
+                icon_html = ""
+                if link.icon:
+                    icon_html = '<span class="link-icon">{}</span>'.format(
+                        html_escape.escape(link.icon)
+                    )
                 rendered.append(
                     '<a class="bio-link" href="{href}" target="_blank" rel="noopener noreferrer">'
+                    '{icon}'
                     '<span class="label">{label}</span>'
                     '<span class="arrow">→</span>'
                     "</a>".format(
                         href=html_escape.escape(link.destination_url, quote=True),
+                        icon=icon_html,
                         label=html_escape.escape(link.display_alias),
                     )
                 )
@@ -500,49 +539,17 @@ class BioService:
         )
 
     FONTS = {
-        "system": '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-        "serif": 'Georgia, "Times New Roman", serif',
-        "mono": '"SF Mono", "JetBrains Mono", Menlo, monospace',
-        "sans": '"Inter", "Helvetica Neue", Arial, sans-serif',
+        "system": "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+        "inter": "'Inter', sans-serif",
+        "serif": "Georgia, 'Times New Roman', serif",
+        "mono": "'SF Mono', 'JetBrains Mono', Menlo, monospace",
+        "display": "'Poppins', sans-serif",
+        "handwritten": "'Dancing Script', cursive",
+        "futuristic": "'Orbitron', sans-serif",
+        "minimalist": "'Space Grotesk', sans-serif",
     }
 
-    PHOTO_SIZE = {"small": 84, "medium": 110, "large": 140}
-    PHOTO_SHAPE = {"circle": "50%", "rounded": "18px", "square": "6px"}
-    TEXT_SCALE = {
-        "small": {"title": "22px", "link": "14px", "desc": "14px"},
-        "medium": {"title": "27px", "link": "15px", "desc": "15px"},
-        "large": {"title": "32px", "link": "16px", "desc": "16px"},
-    }
-    LINK_GAP = {"compact": 8, "normal": 12, "roomy": 18}
-
-    @staticmethod
-    def _custom_css(bio_page) -> str:
-        font = (bio_page.font_family or "system").lower()
-        if font not in BioService.FONTS:
-            font = "system"
-        font_stack = BioService.FONTS[font]
-
-        pos = (bio_page.photo_position or "top").lower()
-        shape = (bio_page.photo_shape or "circle").lower()
-        size = (bio_page.photo_size or "medium").lower()
-        text = (bio_page.text_size or "medium").lower()
-        gap = (bio_page.link_spacing or "normal").lower()
-
-        photo_px = BioService.PHOTO_SIZE.get(size, 110)
-        shape_val = BioService.PHOTO_SHAPE.get(shape, "50%")
-        scale = BioService.TEXT_SCALE.get(text, BioService.TEXT_SCALE["medium"])
-        link_gap = BioService.LINK_GAP.get(gap, 12)
-
-        rules = [
-            f"body{{font-family:{font_stack};align-items:center;"
-            + ("justify-content:center;" if pos == "center" else "justify-content:flex-start;") + "}",
-            f".profile{{width:{photo_px}px;height:{photo_px}px;border-radius:{shape_val};}}",
-            f"h1{{font-size:{scale['title']};}}",
-            f".desc{{font-size:{scale['desc']};}}",
-            f".bio-link{{font-size:{scale['link']};}}",
-            f".links{{gap:{link_gap}px;}}",
-        ]
-        return "\n".join(rules)
+    PHOTO_SHAPES = {"circle": "50%", "rounded": "16px", "square": "8px"}
 
     ACCENTS = {
         "indigo": ("#6366f1", "#8b5cf6"),
@@ -553,9 +560,81 @@ class BioService:
         "amber": ("#f59e0b", "#ef4444"),
         "sky": ("#0ea5e9", "#6366f1"),
         "slate": ("#475569", "#64748b"),
+        "fuchsia": ("#d946ef", "#ec4899"),
+        "orange": ("#f97316", "#eab308"),
+        "lime": ("#84cc16", "#16a34a"),
+        "teal": ("#14b8a6", "#0d9488"),
+        "cyan": ("#06b6d1", "#0ea5e9"),
+        "blue": ("#3b82f6", "#06b6d1"),
+        "yellow": ("#eab308", "#f97316"),
     }
 
-    LINK_STYLES = {"brand", "rounded", "outline"}
+    LINK_STYLES = {"brand", "rounded", "outline", "solid"}
+
+    ALIGN_MAP = {"left": "flex-start", "center": "center", "right": "flex-end"}
+
+    @staticmethod
+    def _custom_css(bio_page) -> str:
+        font = (bio_page.font_family or "system").lower()
+        if font not in BioService.FONTS:
+            font = "system"
+        font_stack = BioService.FONTS[font]
+
+        shape = (bio_page.photo_shape or "circle").lower()
+        shape_val = BioService.PHOTO_SHAPES.get(shape, "50%")
+
+        photo_px = bio_page.photo_size or 96
+        photo_border = bio_page.photo_border or 3
+        photo_shadow = bio_page.photo_shadow or 20
+
+        name_size = bio_page.name_size or 24
+        desc_size = bio_page.description_size or 15
+        link_size = bio_page.link_size or 15
+        link_spacing = bio_page.link_spacing or 12
+        title_padding = bio_page.title_padding or 18
+        desc_padding = bio_page.description_padding or 10
+        first_link_padding = bio_page.first_link_padding or 28
+        top_padding = bio_page.top_padding or 48
+
+        align = (bio_page.content_alignment or "center").lower()
+        justify = BioService.ALIGN_MAP.get(align, "center")
+
+        width = bio_page.content_width or 420
+
+        rules = [
+            f"body{{font-family:{font_stack};align-items:{justify};justify-content:flex-start;padding-top:{top_padding}px;}}",
+            f".page{{max-width:{width}px;text-align:{align};}}",
+            f".profile{{width:{photo_px}px;height:{photo_px}px;border-radius:{shape_val};",
+        ]
+
+        rules[-1] += f"border:{photo_border}px solid var(--card);"
+        if photo_shadow > 0:
+            rules[-1] += f"box-shadow:0 0 {photo_shadow}px rgba(0,0,0,0.25);"
+        else:
+            rules[-1] += "box-shadow:0 10px 30px rgba(99,102,241,0.35);"
+
+        rules[-1] += "}"
+
+        bg_type = (bio_page.background_type or "gradient").lower()
+        if bg_type == "gradient" and bio_page.background_color and bio_page.background_color_2:
+            rules.append(
+                f"body{{background-image:linear-gradient(135deg,{bio_page.background_color},{bio_page.background_color_2}) !important;}}"
+            )
+        elif bg_type == "solid" and bio_page.background_color:
+            rules.append(f"body{{background-color:{bio_page.background_color} !important;}}")
+
+        if bio_page.link_color and bio_page.link_style != "brand":
+            rules.append(
+                f"body[data-links] .bio-link,body[data-links] .bio-link .arrow{{color:{bio_page.link_color};}}"
+            )
+
+        rules.append(f"h1{{margin-top:{title_padding}px;font-size:{name_size}px;font-weight:{bio_page.name_weight};}}")
+        rules.append(f".desc{{margin-top:{desc_padding}px;font-size:{desc_size}px;font-weight:{bio_page.description_weight};}}")
+        rules.append(f".bio-link{{font-size:{link_size}px;}}")
+        rules.append(f".links{{margin-top:{first_link_padding}px;gap:{link_spacing}px;}}")
+        rules.append(f".link-icon{{margin-right:6px;font-size:{link_size}px;}}")
+
+        return "\n".join(rules)
 
 
 BIO_PAGE_TEMPLATE = """<!doctype html>
@@ -563,7 +642,7 @@ BIO_PAGE_TEMPLATE = """<!doctype html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>{title} · ShortLink</title>
+<title>{title} · Linkify</title>
 <style>
   * {{ margin: 0; padding: 0; box-sizing: border-box; }}
   :root {{
@@ -589,7 +668,6 @@ BIO_PAGE_TEMPLATE = """<!doctype html>
     --glow: color-mix(in srgb, {accent1} 22%, transparent);
   }}
   body {{
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background:
       radial-gradient(ellipse 80% 50% at 50% -20%, var(--glow) 0%, transparent 70%),
       var(--bg);
@@ -604,14 +682,14 @@ BIO_PAGE_TEMPLATE = """<!doctype html>
   {wallpaper_css}
   .page {{ width: 100%; max-width: 420px; text-align: center; }}
   .handle {{ display:inline-block; margin-bottom: 20px; padding: 5px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); background: var(--card); }}
-  .avatar-wrap {{ display: flex; justify-content: center; margin-bottom: 18px; }}
-  .profile {{ width: 110px; height: 110px; border-radius: 50%; object-fit: cover; display: block; box-shadow: 0 10px 30px rgba(99,102,241,0.35); border: 3px solid var(--card); }}
-  h1 {{ font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }}
+  .avatar-wrap {{ display: flex; justify-content: center; margin-bottom: 0; }}
+  .profile {{ width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; box-shadow: 0 10px 30px rgba(99,102,241,0.35); border: 3px solid var(--card); }}
+  h1 {{ margin-top: 18px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }}
   .desc {{ margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(--muted); }}
   .links {{ margin-top: 28px; display: flex; flex-direction: column; gap: 12px; }}
   .bio-link {{
     display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 18px; text-decoration: none; font-weight: 600; font-size: 15px;
+    padding: 14px 16px; text-decoration: none; font-weight: 600; font-size: 15px;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }}
   .bio-link:hover {{ transform: translateY(-2px); }}
@@ -632,6 +710,11 @@ BIO_PAGE_TEMPLATE = """<!doctype html>
     border: 2px solid color-mix(in srgb, {accent1} 50%, transparent);
   }}
   body[data-links="outline"] .bio-link .arrow {{ color: var(--accent); }}
+  body[data-links="solid"] .bio-link {{
+    background: var(--card); color: var(--text); border-radius: 14px;
+    border: 1px solid var(--border);
+  }}
+  body[data-links="solid"] .bio-link .arrow {{ color: var(--text); }}
   .empty {{ margin-top: 28px; color: var(--muted); font-size: 14px; }}
   footer {{ margin-top: 40px; font-size: 12px; color: var(--muted); }}
   footer a {{ color: var(--accent); text-decoration: none; }}
@@ -647,7 +730,7 @@ BIO_PAGE_TEMPLATE = """<!doctype html>
     <div class="links">
       {links}
     </div>
-    <footer>Powered by <a href="/">ShortLink</a> · © {year}</footer>
+    <footer>Powered by <a href="/">Linkify</a> · © {year}</footer>
   </div>
 </body>
 </html>"""

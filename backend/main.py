@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from core.database import Base,engine
+from sqlalchemy import text
 from routes import users,links,analytics,bio,media
 from apscheduler.schedulers.background import BackgroundScheduler
 from utils.cleanup import delete_expired_links, delete_expired_bio_pages
@@ -35,8 +36,44 @@ app.add_middleware(
 
 @app.on_event("startup")
 def startup():
+    _ensure_bio_page_columns()
     if not scheduler.running:
         scheduler.start()
+
+
+def _ensure_bio_page_columns():
+    with engine.connect() as conn:
+        conn.execute(
+            text(
+                "ALTER TABLE biopages ADD COLUMN IF NOT EXISTS "
+                "title_padding INTEGER NOT NULL DEFAULT 18"
+            )
+        )
+        conn.execute(
+            text(
+                "ALTER TABLE biopages ADD COLUMN IF NOT EXISTS "
+                "description_padding INTEGER NOT NULL DEFAULT 10"
+            )
+        )
+        conn.execute(
+            text(
+                "ALTER TABLE biopages ADD COLUMN IF NOT EXISTS "
+                "first_link_padding INTEGER NOT NULL DEFAULT 28"
+            )
+        )
+        conn.execute(
+            text(
+                "ALTER TABLE biopages ADD COLUMN IF NOT EXISTS "
+                "top_padding INTEGER NOT NULL DEFAULT 48"
+            )
+        )
+        conn.execute(
+            text(
+                "ALTER TABLE biopages DROP COLUMN IF EXISTS "
+                "title_description_gap"
+            )
+        )
+        conn.commit()
 
 
 @app.on_event("shutdown")

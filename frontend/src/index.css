@@ -197,3 +197,52 @@ html.theme-transition *::after {
 input, select, textarea {
   @apply dark:bg-white/5 dark:border-white/10 dark:text-gray-100 dark:placeholder:text-gray-500;
 }
+
+/* Custom range slider */
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 8px;
+  border-radius: 999px;
+  background-image: linear-gradient(#6366f1, #6366f1 0%, #6366f1 var(--slider-pct, 50%), #e5e7eb var(--slider-pct, 50%), #e5e7eb 100%);
+  background-size: 100% 100%;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #6366f1;
+  border: 2px solid white;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #6366f1;
+  border: 2px solid white;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  cursor: pointer;
+}
+
+/* Modal animation */
+@keyframes modal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-modal-in {
+  animation: modal-fade-in 0.15s ease-out, modal-scale-in 0.15s ease-out;
+}
+

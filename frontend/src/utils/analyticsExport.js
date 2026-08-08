@@ -32,7 +32,7 @@ export async function downloadAnalyticsCsv(shortCode) {
   const countryRows = [['Country', 'Share (%)'], ...countries.map((c) => [c.country, c.percentage])];
 
   const csv = [
-    `ShortLink analytics — /${shortCode}`,
+    `Linkify analytics — /${shortCode}`,
     '',
     toCsv(trafficRows),
     '',
@@ -48,7 +48,7 @@ export async function shareAnalytics(shortCode) {
   const summary = await getSummaryAnalytics(shortCode);
   const fullUrl = `${BASE_URL}/${shortCode}`;
 
-  const lines = [`📊 ShortLink analytics — /${summary.short_code}`, ''];
+  const lines = [`📊 Linkify analytics — /${summary.short_code}`, ''];
   lines.push(`Total clicks: ${summary.total_clicks}`);
   if (summary.top_device) {
     lines.push(`Top device: ${summary.top_device.device} (${summary.top_device.percentage}%)`);
@@ -64,7 +64,7 @@ export async function shareAnalytics(shortCode) {
 
   if (navigator.share) {
     try {
-      await navigator.share({ title: 'ShortLink Analytics', text });
+      await navigator.share({ title: 'Linkify Analytics', text });
       return 'shared';
     } catch (err) {
       if (err.name === 'AbortError') return 'aborted';

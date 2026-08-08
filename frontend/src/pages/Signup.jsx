@@ -47,7 +47,7 @@ export default function Signup() {
       await verifyOtp(email.trim(), otp.trim(), password);
       await login(email.trim(), password);
       await refreshUser();
-      success('Account created — welcome to ShortLink!');
+      success('Account created — welcome to Linkify!');
       navigate('/dashboard');
     } catch (err) {
       setError(err.message);

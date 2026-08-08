@@ -61,9 +61,9 @@ def create_users(
 
         send_mail(
             to_email=payload.email,
-            subject="Verify your email for ShortLink",
+            subject="Verify your email for Linkify",
             text=(
-                f"Welcome to ShortLink! Your verification code is: {code}\n\n"
+                f"Welcome to Linkify! Your verification code is: {code}\n\n"
                 "Please verify your email to continue. "
                 "This code is valid for 10 minutes."
             ),
@@ -71,9 +71,9 @@ def create_users(
 
     send_mail(
         to_email=payload.email,
-        subject="Welcome to ShortLink 🎉",
+        subject="Welcome to Linkify 🎉",
         text=(
-            "Your ShortLink account has been created.\n\n"
+            "Your Linkify account has been created.\n\n"
             "You can now start creating short, trackable links.\n"
             "Welcome aboard!"
         ),
@@ -149,7 +149,7 @@ def send_otp(
 
     send_mail(
         to_email=payload.email,
-        subject="Your ShortLink verification code",
+        subject="Your Linkify verification code",
         text=(
             f"Your verification code is: {code}\n\n"
             "This code is valid for 10 minutes."
@@ -189,9 +189,9 @@ def verify_otp_endpoint(
 
     send_mail(
         to_email=user.email,
-        subject="Welcome to ShortLink 🎉",
+        subject="Welcome to Linkify 🎉",
         text=(
-            "Your ShortLink account has been created.\n\n"
+            "Your Linkify account has been created.\n\n"
             "You can now start creating short, trackable links.\n"
             "Welcome aboard!"
         ),
@@ -238,6 +238,16 @@ def google_login(
         db.add(user)
         db.commit()
         db.refresh(user)
+
+        send_mail(
+            to_email=email,
+            subject="Welcome to Linkify 🎉",
+            text=(
+                "Your Linkify account has been created.\n\n"
+                "You can now start creating short, trackable links.\n"
+                "Welcome aboard!"
+            ),
+        )
 
     token = create_access_token(
         data={"sub": user.email},

@@ -509,6 +509,7 @@ export default function Dashboard() {
                   link={link}
                   isPremium={user?.is_premium_user}
                   onDelete={handleDelete}
+                  onUpdate={fetchLinks}
                 />
               ))}
             </div>

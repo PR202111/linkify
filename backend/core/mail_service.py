@@ -13,7 +13,7 @@ SMTP_HOST = os.getenv("SMTP_HOST", "")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 SMTP_USER = os.getenv("SMTP_USER", "")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
-MAIL_FROM = os.getenv("MAIL_FROM", SMTP_USER or "noreply@shortlink.app")
+MAIL_FROM = os.getenv("MAIL_FROM", SMTP_USER or "noreply@linkify.app")
 
 
 def send_mail(to_email: str, subject: str, text: str = "", html: str = "") -> bool:

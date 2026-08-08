@@ -1,12 +1,42 @@
+import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { upgradeToPremium } from '../api/auth';
 import ThemeToggle from './ThemeToggle';
 
-export default function DashboardHeader({ onUpgrade, upgrading, isPremium }) {
-  const { user, logout } = useAuth();
+export default function DashboardHeader({
+  onUpgrade,
+  upgrading: upgradingProp,
+  isPremium: isPremiumProp,
+}) {
+  const { user, refreshUser, logout } = useAuth();
+  const { success, error: toastError } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const onBio = location.pathname.startsWith('/bio');
+  const [upgradingLocal, setUpgradingLocal] =
+    useState(false);
+
+  const isPremium = isPremiumProp ?? user?.is_premium_user;
+  const upgrading = upgradingProp ?? upgradingLocal;
+
+  const handleUpgrade = async () => {
+    if (onUpgrade) {
+      return onUpgrade();
+    }
+
+    setUpgradingLocal(true);
+    try {
+      await upgradeToPremium();
+      await refreshUser();
+      success('Welcome to Premium! 🎉');
+    } catch (err) {
+      toastError(err.message);
+    } finally {
+      setUpgradingLocal(false);
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -18,11 +48,11 @@ export default function DashboardHeader({ onUpgrade, upgrading, isPremium }) {
       <div className="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
         <Link to="/" className="flex items-center gap-3 min-w-0 group">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-indigo-600 to-violet-600 text-white text-sm font-bold shadow-md shadow-indigo-500/20">
-            S
+            L
           </span>
           <div className="min-w-0">
             <h1 className="text-base font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-violet-400 transition-colors">
-              ShortLink
+              Linkify
             </h1>
             <p className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[110px] sm:max-w-[220px]">
               {user?.email}
@@ -59,7 +89,7 @@ export default function DashboardHeader({ onUpgrade, upgrading, isPremium }) {
             </span>
           ) : (
             <button
-              onClick={onUpgrade}
+              onClick={handleUpgrade}
               disabled={upgrading}
               className="text-xs font-semibold bg-linear-to-r from-amber-500 to-orange-500 text-white px-2.5 sm:px-3 py-1.5 rounded-lg hover:from-amber-400 hover:to-orange-400 disabled:opacity-50 transition-all shadow-sm"
             >

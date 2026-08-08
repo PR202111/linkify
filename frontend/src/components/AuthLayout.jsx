@@ -23,7 +23,7 @@ function MockLinkCard() {
         <span className="h-2 w-2 rounded-full bg-red-400/80" />
         <span className="h-2 w-2 rounded-full bg-amber-400/80" />
         <span className="h-2 w-2 rounded-full bg-emerald-400/80" />
-        <span className="ml-auto text-[10px] font-medium text-indigo-100/70">short.link</span>
+        <span className="ml-auto text-[10px] font-medium text-indigo-100/70">linkify.app</span>
       </div>
 
       <div className="flex items-center gap-2">
@@ -36,7 +36,7 @@ function MockLinkCard() {
       </div>
 
       <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-400/15 border border-emerald-300/20">
-        <span className="text-emerald-200 text-xs font-mono font-medium">short.link/abc12</span>
+        <span className="text-emerald-200 text-xs font-mono font-medium">linkify.in/abc12</span>
         <span className="ml-auto text-[11px] text-emerald-300 font-semibold">✓ Copied</span>
       </div>
 
@@ -66,9 +66,9 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
         <div className="relative flex flex-col justify-between p-10 xl:p-14 w-full">
           <Link to="/" className="flex items-center gap-2.5 animate-fade-in-up">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 backdrop-blur text-white text-sm font-bold border border-white/20">
-              S
+              L
             </span>
-            <span className="text-xl font-bold text-white">ShortLink</span>
+            <span className="text-xl font-bold text-white">Linkify</span>
           </Link>
 
           <div>
@@ -128,8 +128,8 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
 
         <div className="relative flex items-center justify-between p-4 sm:p-6">
           <Link to="/" className="lg:hidden flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-indigo-600 to-violet-600 text-white text-xs font-bold">S</span>
-            <span className="font-bold text-gray-900 dark:text-white">ShortLink</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-indigo-600 to-violet-600 text-white text-xs font-bold">L</span>
+            <span className="font-bold text-gray-900 dark:text-white">Linkify</span>
           </Link>
           <div className="ml-auto">
             <ThemeToggle />
