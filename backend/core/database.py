@@ -9,6 +9,13 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL is Invalid")
 
+# Force the psycopg3 driver — Render-provided URLs are bare
+# "postgres://..." / "postgresql://..." which default to psycopg2.
+if DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = "postgresql+psycopg" + DATABASE_URL[len("postgresql"):]
+elif DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql+psycopg" + DATABASE_URL[len("postgres"):]
+
 engine = create_engine(DATABASE_URL)
 
 Session_local = sessionmaker(
