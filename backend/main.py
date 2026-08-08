@@ -6,7 +6,6 @@ from routes import users,links,analytics,bio,media
 from apscheduler.schedulers.background import BackgroundScheduler
 from utils.cleanup import delete_expired_links, delete_expired_bio_pages
 import os
-import os
 
 scheduler = BackgroundScheduler()
 
