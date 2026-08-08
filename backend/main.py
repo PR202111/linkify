@@ -5,7 +5,7 @@ from sqlalchemy import text
 from routes import users,links,analytics,bio,media
 from apscheduler.schedulers.background import BackgroundScheduler
 from utils.cleanup import delete_expired_links, delete_expired_bio_pages
-
+import os
 
 scheduler = BackgroundScheduler()
 
@@ -28,7 +28,7 @@ app = FastAPI(title="URL-Shortner",version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"] + [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
