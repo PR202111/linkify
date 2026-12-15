@@ -1,47 +1,50 @@
-<div align="center">
+# Linkify
 
-# 🔗 Linkify
+A URL shortener, click analytics tracker, and link-in-bio page builder built with FastAPI and React.
 
-**Short links, deep analytics, and link-in-bio pages — all in one beautiful dashboard.**
+## Features
 
-</div>
+- **URL shortening**: Generate short links with automatic expiration cleanup and downloadable QR codes.
+- **Custom aliases**: Premium accounts can specify custom slugs (e.g., `/launch`).
+- **Click analytics**: Track 7-day, monthly, and yearly click trends along with device and country breakdowns via GeoLite2.
+- **Link-in-bio pages**: Create and customize a public profile page hosted at a short URL, with a live-preview editor for layout, typography, spacing, colors, and backgrounds.
+- **Authentication**: JWT-based sessions, email/password registration with OTP verification, password reset flow, and Google OAuth sign-in.
 
-Linkify turns long URLs into clean, trackable short links and lets you build pixel-perfect link-in-bio pages with a live preview. Share anywhere, measure everything, and grow with confidence — no setup, no learning curve.
+## Tech Stack
 
-## ✨ Features
+### Frontend
+- **React 19 & Vite 8**: Single-page application and build tooling
+- **Tailwind CSS 4**: Utility-first styling
+- **React Router 7**: Client-side routing
+- **Recharts**: Click trend and breakdown charts
+- **@react-oauth/google**: Google sign-in integration
+- **Oxlint**: Linting
 
-| | |
-|---|---|
-| ⚡ **Instant shortening** | Paste any link and get a clean short URL in milliseconds. |
-| 📊 **Deep analytics** | 7-day, monthly, and yearly click trends; device and country breakdowns. |
-| 📱 **QR codes** | A downloadable QR code for every link — great for events and packaging. |
-| ✨ **Custom aliases** | Premium users pick memorable slugs like `/launch` instead of random codes. |
-| 🌿 **Link-in-bio pages** | A personalized page at your short URL with photo, bio, and every link that matters. |
-| 🎛️ **Pixel-perfect editor** | Live-preview editor with sliders for photo, typography, spacing, colors, backgrounds, and layout. |
-| 🔒 **Secure by default** | JWT auth, account-protected dashboard, OTP email verification, Google sign-in. |
-| 🎫 **Free & Premium tiers** | Premium is currently free to claim from the dashboard. |
+### Backend
+- **Python 3.13 & FastAPI**: REST API, request validation (Pydantic v2), and Uvicorn ASGI server
+- **SQLAlchemy 2.0**: ORM models and database queries
+- **APScheduler**: Background job scheduler for expired link and bio page cleanup
+- **python-jose & passlib (bcrypt)**: JWT access tokens and password hashing
+- **google-auth**: Server-side Google ID token verification
+- **smtplib**: Outbound SMTP email delivery for OTP verification (with console print fallback)
+- **geoip2 / GeoLite2**: IP-to-country lookup for click analytics
+- **qrcode & Pillow**: QR code image generation
 
-## 🏗️ Tech Stack
+### Database, Cache & Infrastructure
+- **PostgreSQL 16 (`psycopg` 3)**: Primary relational database
+- **Redis 7**: OTP storage with automatic fallback to in-memory storage when unset/unavailable
+- **Docker & Docker Compose**: Multi-container setup using Nginx (`nginx:1.27-alpine`) for serving the frontend and proxying `/api`
+- **Render**: Cloud deployment configuration for managed PostgreSQL, backend web service, and frontend static site
 
-| Layer | Tech |
-|---|---|
-| **Frontend** | React 19, Vite 8, Tailwind CSS 4, React Router 7, Recharts, @react-oauth/google |
-| **Backend** | Python 3.13 · FastAPI · SQLAlchemy · APScheduler · JWT · geoip2 · Pillow · qrcode |
-| **Database** | PostgreSQL (psycopg3) |
-| **Cache** | Redis (optional — OTPs fall back to in-memory) |
-| **Infra** | Docker Compose · Render |
+## Getting Started
 
----
-
-## 🚀 Getting Started
-
-### 1. Prerequisites
+### Prerequisites
 
 - Python 3.13+
 - Node.js 22+
 - PostgreSQL (or Docker)
 
-### 2. Backend
+### Backend Setup
 
 ```bash
 cd backend
@@ -49,24 +52,24 @@ python -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
-cp .env.example .env            # then fill in values
+cp .env.example .env            # update with your local values
 uvicorn main:app --reload --port 8000
 ```
 
-Key env vars in `backend/.env`:
+Key environment variables in `backend/.env`:
 
-| Variable | Purpose |
+| Variable | Description |
 |---|---|
-| `DATABASE_URL` | e.g. `postgresql+psycopg://user:pass@localhost:5432/urlshortener` |
-| `BASE_URL` | Public base URL where short links resolve (e.g. `http://localhost:8000`) |
-| `SECRET_KEY` | JWT signing secret — **change this** |
-| `GOOGLE_CLIENT_ID` | OAuth client id for Google sign-in |
-| `MAIL_ENABLED` / `SMTP_*` | SMTP credentials for verification emails (disable to print to console) |
-| `REDIS_URL` | Optional; unset falls back to in-memory OTP store |
+| `DATABASE_URL` | PostgreSQL connection string (e.g., `postgresql+psycopg://user:pass@localhost:5432/url_shortner`) |
+| `BASE_URL` | Public base URL where short links resolve (e.g., `http://localhost:8000`) |
+| `SECRET_KEY` | JWT signing secret |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `MAIL_ENABLED`, `SMTP_*` | SMTP configuration for verification emails (`false` disables sending) |
+| `REDIS_URL` | Optional Redis connection string; falls back to in-memory OTP storage when unset |
 
-> The app auto-creates tables on startup (`Base.metadata.create_all`).
+Database tables are created automatically on startup (`Base.metadata.create_all`).
 
-### 3. Frontend
+### Frontend Setup
 
 ```bash
 cd frontend
@@ -76,131 +79,120 @@ npm run dev
 
 Create `frontend/.env`:
 
-```
+```env
 VITE_API_URL=
 VITE_BASE_URL=http://localhost:8000
 VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
 ```
 
-- `VITE_API_URL` — leave **empty** in dev; the Vite dev server proxies `/api` to the backend on port 8000.
-- `VITE_BASE_URL` — must match the backend's `BASE_URL` (this is what short links / QR codes point to).
+- `VITE_API_URL`: Leave empty in development; Vite proxies `/api` requests to `http://localhost:8000`.
+- `VITE_BASE_URL`: Should match the backend `BASE_URL` so generated short links and QR codes point to the right host.
 
-Open [http://localhost:5173](http://localhost:5173).
+The frontend runs at `http://localhost:5173`.
 
-### 4. Docker (full stack)
+### Docker Compose
 
-The whole app runs with one command:
+Run the full stack (frontend, backend, PostgreSQL, and Redis):
 
 ```bash
 docker compose up --build
 ```
 
-| Service | URL |
-|---|---|
-| **Frontend** | http://localhost:5173 |
-| **Backend** | http://localhost:8000 |
-| Postgres / Redis | internal only |
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:8000`
+- PostgreSQL & Redis: internal network only
+
+To stop the services:
 
 ```bash
-docker compose down      # stop (keeps data)
-docker compose down -v   # stop + wipe database
+docker compose down      # stop containers, preserve database volume
+docker compose down -v   # stop containers and remove database volume
 ```
 
----
+## Deploying on Render
 
-## ☁️ Deploying on Render
+The project can be deployed using three Render services:
 
-The app splits cleanly across Render resources:
-
-| Resource | Config |
+| Service | Configuration |
 |---|---|
-| **PostgreSQL** | Create a managed Postgres, use its Internal URL for `DATABASE_URL` |
-| **Backend (Web Service)** | Build: `pip install -r requirements.txt` · Start: `uvicorn main:app --host 0.0.0.0 --port $PORT` |
-| **Frontend (Static Site)** | Root dir `frontend` · Build: `npm ci && npm run build` · Publish dir `dist` |
+| PostgreSQL | Managed Postgres instance; use its Internal Database URL for `DATABASE_URL` |
+| Backend (Web Service) | Root dir: `backend`, Build: `pip install -r requirements.txt`, Start: `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| Frontend (Static Site) | Root dir: `frontend`, Build: `npm ci && npm run build`, Publish dir: `dist` |
 
-### Backend env vars
+### Backend Environment Variables
 
-```
-DATABASE_URL=postgresql+psycopg://...   # prepend +psycopg to Render's URL
+```env
+DATABASE_URL=postgresql+psycopg://...
 BASE_URL=https://<backend>.onrender.com
 CORS_ORIGINS=https://<frontend>.onrender.com
-SECRET_KEY=...  GOOGLE_CLIENT_ID=...  MAIL_ENABLED=true  SMTP_*
+SECRET_KEY=...
+GOOGLE_CLIENT_ID=...
+MAIL_ENABLED=true
+SMTP_HOST=...
+SMTP_PORT=587
+SMTP_USER=...
+SMTP_PASSWORD=...
+MAIL_FROM=...
 ```
 
-> Render's Postgres URL is bare `postgres://...`; set `DATABASE_URL` with the `+psycopg` driver (or the backend normalizes it automatically).
+Note: Render provides a `postgres://` URL by default; prepend `postgresql+psycopg://` (the backend also normalizes this if needed).
 
-### Frontend env vars (build-time)
+### Frontend Environment Variables (Build-Time)
 
-```
+```env
 VITE_API_URL=https://<backend>.onrender.com
 VITE_BASE_URL=https://<backend>.onrender.com
 VITE_GOOGLE_CLIENT_ID=...
 ```
 
-- `VITE_*` values are baked into the bundle at build time — after changing them, use **Manual Deploy → Clear build cache & deploy**.
-- Add a catch-all rewrite `/*` → `/index.html` (200) on the static site so deep links like `/dashboard` work.
-- Add your frontend origin to Google Cloud → Authorized JavaScript origins for sign-in.
+- `VITE_*` variables are embedded at build time. After updating them, trigger **Manual Deploy -> Clear build cache & deploy**.
+- Add a rewrite rule `/*` -> `/index.html` (status `200`) on the static site so client-side routes like `/dashboard` resolve properly.
+- Add the frontend domain to Google Cloud Console under Authorized JavaScript origins for Google OAuth.
 
-### Deploying from scratch (for the future)
+## Project Structure
 
-Check out the [full-stack FastAPI template](https://github.com/render-examples/full-stack-fastapi-template) for a one-click blueprint reference.
-
----
-
-## 📁 Project Structure
-
-```
+```text
 .
 ├── backend/               # FastAPI service
-│   ├── core/              # DB, security, mail, OTP store
-│   ├── routes/            # users, links, analytics, bio, media
-│   ├── services/          # bio page rendering engine
-│   ├── models/  schemas/  # SQLAlchemy models + Pydantic schemas
-│   ├── utils/             # analytics, cleanup scheduler
+│   ├── core/              # Database, security, mail, OTP store
+│   ├── routes/            # API route handlers (users, links, analytics, bio, media)
+│   ├── services/          # Bio page rendering
+│   ├── models/            # SQLAlchemy ORM models
+│   ├── schemas/           # Pydantic schemas
+│   ├── utils/             # Analytics helpers and cleanup scheduler
 │   └── geoip/             # GeoLite2 country database
 ├── frontend/              # React SPA
-│   ├── src/api/           # typed API client
-│   ├── src/components/    # navbar, modals, analytics panels…
-│   ├── src/pages/         # Landing, Dashboard, Bio, Account…
-│   └── nginx.conf         # SPA serving + /api proxy (Docker)
-├── docker-compose.yml     # backend + frontend + postgres + redis
+│   ├── src/api/           # API client modules
+│   ├── src/components/    # UI components, modals, analytics charts
+│   ├── src/pages/         # Route pages (Landing, Dashboard, Bio, Account, etc.)
+│   └── nginx.conf         # Nginx config for Docker SPA serving and /api proxy
+├── docker-compose.yml     # Multi-service container setup
 └── README.md
 ```
 
----
+## API Overview
 
-## 🛣️ API Overview
-
-| Method | Path | Description |
+| Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/api/user/create` | Create account (email + password or verification flow) |
-| `POST` | `/api/user/login` | Login, returns a Bearer JWT |
-| `POST` | `/api/user/google` | Google sign-in |
-| `POST` | `/api/user/send-otp` · `/verify-otp` | Email verification |
-| `GET` | `/api/user/me` | Current user profile |
+| `POST` | `/api/user/create` | Register a new account |
+| `POST` | `/api/user/login` | Authenticate and receive a Bearer JWT |
+| `POST` | `/api/user/google` | Authenticate with Google OAuth |
+| `POST` | `/api/user/send-otp`, `/api/user/verify-otp` | Send and verify email OTPs |
+| `GET` | `/api/user/me` | Fetch the current user profile |
 | `POST` | `/api/links/` | Create a short link |
-| `POST` | `/api/links/custom` | Create a custom alias (premium) |
-| `GET` | `/api/links/` | List my links |
-| `DELETE` / `PATCH` | `/api/links/{code}` | Delete / update a link |
-| `GET` | `/api/links/{code}/qr` | QR code image |
-| `GET` | `/api/analytics/{code}/week` · `/month` · `/year` | Trend data |
-| `GET` | `/api/analytics/{code}/stats` · `/summary` | Device / country breakdown |
-| `CRUD` | `/bio-pages` | Link-in-bio pages + their links |
-| `GET` | `/{short_code}` | Public redirect (short links + bio pages) |
+| `POST` | `/api/links/custom` | Create a custom-alias short link (premium) |
+| `GET` | `/api/links/` | List links for the current user |
+| `PATCH`, `DELETE` | `/api/links/{short_code}` | Update or delete a link |
+| `GET` | `/api/links/{short_code}/qr` | Download a QR code for a short link |
+| `GET` | `/api/analytics/{short_code}/week`, `/month`, `/year` | Click trend data |
+| `GET` | `/api/analytics/{short_code}/stats`, `/summary` | Device and country breakdown |
+| `GET`, `POST`, `PUT`, `DELETE` | `/bio-pages/...` | Manage link-in-bio pages and links |
+| `GET` | `/{short_code}` | Public redirect for short links and bio pages |
 
-Interactive docs at `http://localhost:8000/docs` once the backend is running.
+Interactive OpenAPI documentation is available at `http://localhost:8000/docs` when the backend is running.
 
----
-
-## 🧪 Running the tests
+## Linting
 
 ```bash
-cd frontend && npm run lint        # oxlint
-cd backend                         # (add your test runner here)
+cd frontend && npm run lint
 ```
-
----
-
-<div align="center">
-Built with ❤️ · Powered by <b>Linkify</b>
-</div>
